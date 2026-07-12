@@ -43,4 +43,30 @@ describe("KanbanBoard", () => {
 
     expect(within(column).queryByText("New card")).not.toBeInTheDocument();
   });
+
+  it("rejects a whitespace-only card title", async () => {
+    render(<KanbanBoard />);
+    const column = getFirstColumn();
+    const addButton = within(column).getByRole("button", {
+      name: /add a card/i,
+    });
+    await userEvent.click(addButton);
+
+    const titleInput = within(column).getByPlaceholderText(/card title/i);
+    await userEvent.type(titleInput, "   ");
+    await userEvent.click(within(column).getByRole("button", { name: /add card/i }));
+
+    expect(
+      within(column).getByText(/title cannot be empty/i)
+    ).toBeInTheDocument();
+  });
+
+  it("reverts an empty column title to Untitled on blur", async () => {
+    render(<KanbanBoard />);
+    const column = getFirstColumn();
+    const input = within(column).getByLabelText("Column title");
+    await userEvent.clear(input);
+    await userEvent.tab();
+    expect(input).toHaveValue("Untitled");
+  });
 });

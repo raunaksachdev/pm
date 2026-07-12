@@ -9,14 +9,18 @@ type NewCardFormProps = {
 export const NewCardForm = ({ onAdd }: NewCardFormProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [formState, setFormState] = useState(initialFormState);
+  const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!formState.title.trim()) {
+    const title = formState.title.trim();
+    if (!title) {
+      setError("Title cannot be empty.");
       return;
     }
-    onAdd(formState.title.trim(), formState.details.trim());
+    onAdd(title, formState.details.trim());
     setFormState(initialFormState);
+    setError(null);
     setIsOpen(false);
   };
 
@@ -33,6 +37,9 @@ export const NewCardForm = ({ onAdd }: NewCardFormProps) => {
             className="w-full rounded-xl border border-[var(--stroke)] bg-white px-3 py-2 text-sm font-medium text-[var(--navy-dark)] outline-none transition focus:border-[var(--primary-blue)]"
             required
           />
+          {error && (
+            <p className="text-xs font-medium text-red-600">{error}</p>
+          )}
           <textarea
             value={formState.details}
             onChange={(event) =>
@@ -54,6 +61,7 @@ export const NewCardForm = ({ onAdd }: NewCardFormProps) => {
               onClick={() => {
                 setIsOpen(false);
                 setFormState(initialFormState);
+                setError(null);
               }}
               className="rounded-full border border-[var(--stroke)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--gray-text)] transition hover:text-[var(--navy-dark)]"
             >

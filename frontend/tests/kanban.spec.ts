@@ -18,17 +18,17 @@ test("adds a card to a column", async ({ page }) => {
 
 test("moves a card between columns", async ({ page }) => {
   await page.goto("/");
-  const card = page.getByTestId("card-card-1");
+  const handle = page.getByTestId("card-handle-card-1");
   const targetColumn = page.getByTestId("column-col-review");
-  const cardBox = await card.boundingBox();
+  const handleBox = await handle.boundingBox();
   const columnBox = await targetColumn.boundingBox();
-  if (!cardBox || !columnBox) {
+  if (!handleBox || !columnBox) {
     throw new Error("Unable to resolve drag coordinates.");
   }
 
   await page.mouse.move(
-    cardBox.x + cardBox.width / 2,
-    cardBox.y + cardBox.height / 2
+    handleBox.x + handleBox.width / 2,
+    handleBox.y + handleBox.height / 2
   );
   await page.mouse.down();
   await page.mouse.move(
