@@ -1,51 +1,54 @@
 # Frontend
 
-Next.js 16 / React 19 app. Currently a self-contained frontend demo — board state lives only in
-React state (`KanbanBoard.tsx`), seeded from `initialData` in `src/lib/kanban.ts`. There is no
-backend call yet; that lands per `docs/PLAN.md` Part 7.
+Next.js 16 / React 19 app. In production it is statically exported (`npm run build:static`)
+and served by the FastAPI backend at `/`; in dev mode `next dev` proxies `/api/*` to the
+backend on :8000 via rewrites (`next.config.ts`), so run the backend alongside it.
 
-## State shape
+## State and data flow
 
-`BoardData = { columns: Column[], cards: Record<string, Card> }` — columns hold ordered arrays of
-card IDs, cards are looked up by ID. All board-mutation logic (drag/move semantics) is pure
-functions in `src/lib/kanban.ts` (`moveCard`, `createId`), unit-tested in `kanban.test.ts`. Put new
-board-mutation logic there rather than inline in components, so it stays independently testable.
+`BoardData = { columns: Column[], cards: Record<string, Card> }` — columns hold ordered
+arrays of card IDs, cards are looked up by ID. The shape matches the backend's Pydantic
+models and the stored JSON exactly. Pure board-mutation logic (drag/move semantics) lives
+in `src/lib/kanban.ts` (`moveCard`, `createId`), unit-tested in `kanban.test.ts`; put new
+mutation logic there, not inline in components. `initialData` there is now only test
+fixture data — the real board comes from the API.
+
+All HTTP calls go through `src/lib/api.ts` (login/logout/me, board get/save, chat).
 
 ## Component tree
 
-`KanbanBoard` (owns all state via `useState`, wires up `@dnd-kit`'s `DndContext`/sensors/drag
-overlay) → `KanbanColumn` (column chrome, rename input, `NewCardForm`) → `KanbanCard` (drag handle
-+ delete button) → `KanbanCardPreview` (lightweight render used only inside `DragOverlay` during an
-active drag).
-
-There is no global state manager (no context/store) — `KanbanBoard` is intentionally the single
-owner of board state, matching the "one board per user" MVP scope.
+- `Workspace` (in `page.tsx`) is the stateful root: checks the session (`/api/me`), shows
+  `LoginForm` or the board, owns the `BoardData` state, persists every board change via
+  `PUT /api/board`, and applies AI-driven board updates from the chat.
+- `KanbanBoard` is controlled: takes `board` + `onBoardChange` (plus `username`/`onLogout`
+  for the header) and wires up `@dnd-kit` (`DndContext id="kanban-board"` — the stable id
+  avoids SSR hydration mismatches).
+- `KanbanColumn` (rename input, `NewCardForm`) → `KanbanCard` (drag handle + delete).
+  `KanbanCardPreview` is the lightweight `DragOverlay` render.
+- `ChatSidebar` is a fixed right panel with a floating toggle; it sends
+  `{message, history}` to `POST /api/chat` and calls `onBoardUpdate` when the AI returns a
+  board, which refreshes the Kanban automatically. AI failures render as a chat bubble.
 
 ### Drag and drop
 
-`KanbanCard` exposes an explicit drag handle (the `⠿` button, `data-testid="card-handle-<id>"`) —
-`useSortable`'s `attributes`/`listeners` are scoped to that handle only, not the whole card. This is
-deliberate: spreading them over the whole `<article>` previously meant the card was itself a
-focusable/interactive element wrapping the real "Remove" button (a nested-interactive a11y issue),
-and any pointer-down anywhere on the card — including the delete button — was captured by the
-sortable pointer sensor. Keep new interactive elements inside a card (e.g. an edit button) outside
-the handle's listener region, following the same pattern.
+`KanbanCard` scopes `useSortable`'s `attributes`/`listeners` to the explicit drag handle
+(`data-testid="card-handle-<id>"`), not the whole card — keeping the Remove button outside
+the draggable region (a11y + pointer-conflict). Follow the same pattern for any new
+interactive elements inside a card.
 
 ## Styling
 
-Tailwind v4 (`@import "tailwindcss"` in `globals.css`). The brand palette is defined as CSS custom
-properties in `globals.css` (`--accent-yellow`, `--primary-blue`, `--secondary-purple`,
-`--navy-dark`, `--gray-text`, plus `--surface`/`--stroke`/`--shadow`) — reuse these vars rather than
-hardcoding hex values.
+Tailwind v4. Brand palette is CSS custom properties in `globals.css` (`--accent-yellow`,
+`--primary-blue`, `--secondary-purple`, `--navy-dark`, `--gray-text`, `--surface`,
+`--stroke`, `--shadow`) — reuse the vars, do not hardcode hex values.
 
 ## Testing
 
-- Unit/component tests (Vitest + Testing Library) live beside source as `*.test.ts(x)`.
-- E2E tests (Playwright) live in `tests/`, drive the app through `data-testid` attributes
-  (`column-<id>`, `card-<id>`, `card-handle-<id>`), and auto-start `npm run dev` if not already
-  running (see `playwright.config.ts`).
-- `npm run test:all` runs both; see root `CLAUDE.md` for individual commands.
+- Unit tests (Vitest + Testing Library) beside source as `*.test.ts(x)`; network calls are
+  stubbed with `vi.stubGlobal("fetch", ...)`.
+- E2E (Playwright) in `tests/`; `playwright.config.ts` starts BOTH servers: the backend
+  (uvicorn on :8000 with a temp database) and `next dev` on :3000. Tests drive the app via
+  `data-testid` attributes (`column-<id>`, `card-<id>`, `card-handle-<id>`, `chat-*`) and
+  sign in through the real login flow.
 
-## Path alias
-
-`@/*` maps to `frontend/src/*` (see `tsconfig.json`).
+Path alias `@/*` maps to `frontend/src/*`.

@@ -1,17 +1,40 @@
+import { useState } from "react";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { KanbanBoard } from "@/components/KanbanBoard";
+import { initialData } from "@/lib/kanban";
+
+const onLogout = vi.fn();
+
+const Harness = () => {
+  const [board, setBoard] = useState(initialData);
+  return (
+    <KanbanBoard
+      board={board}
+      onBoardChange={setBoard}
+      username="user"
+      onLogout={onLogout}
+    />
+  );
+};
 
 const getFirstColumn = () => screen.getAllByTestId(/column-/i)[0];
 
 describe("KanbanBoard", () => {
   it("renders five columns", () => {
-    render(<KanbanBoard />);
+    render(<Harness />);
     expect(screen.getAllByTestId(/column-/i)).toHaveLength(5);
   });
 
+  it("shows the signed-in user and a sign out button", async () => {
+    render(<Harness />);
+    expect(screen.getByText("user")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /sign out/i }));
+    expect(onLogout).toHaveBeenCalled();
+  });
+
   it("renames a column", async () => {
-    render(<KanbanBoard />);
+    render(<Harness />);
     const column = getFirstColumn();
     const input = within(column).getByLabelText("Column title");
     await userEvent.clear(input);
@@ -20,7 +43,7 @@ describe("KanbanBoard", () => {
   });
 
   it("adds and removes a card", async () => {
-    render(<KanbanBoard />);
+    render(<Harness />);
     const column = getFirstColumn();
     const addButton = within(column).getByRole("button", {
       name: /add a card/i,
@@ -45,7 +68,7 @@ describe("KanbanBoard", () => {
   });
 
   it("rejects a whitespace-only card title", async () => {
-    render(<KanbanBoard />);
+    render(<Harness />);
     const column = getFirstColumn();
     const addButton = within(column).getByRole("button", {
       name: /add a card/i,
@@ -62,7 +85,7 @@ describe("KanbanBoard", () => {
   });
 
   it("reverts an empty column title to Untitled on blur", async () => {
-    render(<KanbanBoard />);
+    render(<Harness />);
     const column = getFirstColumn();
     const input = within(column).getByLabelText("Column title");
     await userEvent.clear(input);
