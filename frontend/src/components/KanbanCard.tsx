@@ -1,6 +1,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import clsx from "clsx";
+import { GripVertical, Trash2 } from "lucide-react";
 import type { Card } from "@/lib/kanban";
 
 type KanbanCardProps = {
@@ -33,11 +34,11 @@ export const KanbanCard = ({ card, onDelete }: KanbanCardProps) => {
           type="button"
           {...attributes}
           {...listeners}
-          className="mt-1 shrink-0 cursor-grab touch-none rounded-full px-1 text-sm leading-none text-[var(--gray-text)] transition hover:text-[var(--navy-dark)] active:cursor-grabbing"
+          className="mt-1 shrink-0 cursor-grab touch-none rounded-full p-1 text-[var(--gray-text)] transition hover:text-[var(--navy-dark)] active:cursor-grabbing"
           aria-label={`Drag ${card.title}`}
           data-testid={`card-handle-${card.id}`}
         >
-          ⠿
+          <GripVertical className="h-4 w-4" aria-hidden="true" />
         </button>
         <div className="flex-1">
           <h4 className="font-display text-base font-semibold text-[var(--navy-dark)]">
@@ -50,10 +51,11 @@ export const KanbanCard = ({ card, onDelete }: KanbanCardProps) => {
         <button
           type="button"
           onClick={() => onDelete(card.id)}
-          className="shrink-0 rounded-full border border-transparent px-2 py-1 text-xs font-semibold text-[var(--gray-text)] transition hover:border-[var(--stroke)] hover:text-[var(--navy-dark)]"
+          className="shrink-0 rounded-full border border-transparent p-1.5 text-[var(--gray-text)] transition hover:border-[var(--stroke)] hover:text-red-600"
           aria-label={`Delete ${card.title}`}
+          title="Remove"
         >
-          Remove
+          <Trash2 className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
     </article>

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Plus, X } from "lucide-react";
 
 const initialFormState = { title: "", details: "" };
 
@@ -52,8 +53,9 @@ export const NewCardForm = ({ onAdd }: NewCardFormProps) => {
           <div className="flex items-center gap-2">
             <button
               type="submit"
-              className="rounded-full bg-[var(--secondary-purple)] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:brightness-110"
+              className="flex items-center gap-1.5 rounded-full bg-[var(--secondary-purple)] px-4 py-2 text-xs font-semibold uppercase tracking-wide text-white transition hover:brightness-110"
             >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               Add card
             </button>
             <button
@@ -63,8 +65,9 @@ export const NewCardForm = ({ onAdd }: NewCardFormProps) => {
                 setFormState(initialFormState);
                 setError(null);
               }}
-              className="rounded-full border border-[var(--stroke)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--gray-text)] transition hover:text-[var(--navy-dark)]"
+              className="flex items-center gap-1.5 rounded-full border border-[var(--stroke)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--gray-text)] transition hover:text-[var(--navy-dark)]"
             >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
               Cancel
             </button>
           </div>
@@ -73,8 +76,9 @@ export const NewCardForm = ({ onAdd }: NewCardFormProps) => {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="w-full rounded-full border border-dashed border-[var(--stroke)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--primary-blue)] transition hover:border-[var(--primary-blue)]"
+          className="flex w-full items-center justify-center gap-1.5 rounded-full border border-dashed border-[var(--stroke)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--primary-blue)] transition hover:border-[var(--primary-blue)]"
         >
+          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           Add a card
         </button>
       )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Loader2 } from "lucide-react";
 import { fetchBoard, fetchMe, logout, saveBoard } from "@/lib/api";
 import type { BoardData } from "@/lib/kanban";
 import { ChatSidebar } from "@/components/ChatSidebar";
@@ -44,7 +45,11 @@ export const Workspace = () => {
 
   if (status === "loading") {
     return (
-      <main className="flex min-h-screen items-center justify-center">
+      <main className="flex min-h-screen items-center justify-center gap-2">
+        <Loader2
+          className="h-4 w-4 animate-spin text-[var(--gray-text)]"
+          aria-hidden="true"
+        />
         <p className="text-sm font-semibold uppercase tracking-[0.25em] text-[var(--gray-text)]">
           Loading...
         </p>

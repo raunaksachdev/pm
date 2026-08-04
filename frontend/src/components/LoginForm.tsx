@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { LayoutDashboard, Lock, LogIn, User } from "lucide-react";
 import { login } from "@/lib/api";
 
 type LoginFormProps = {
@@ -32,7 +33,10 @@ export const LoginForm = ({ onSuccess }: LoginFormProps) => {
         onSubmit={handleSubmit}
         className="w-full max-w-sm rounded-[32px] border border-[var(--stroke)] bg-white/90 p-8 shadow-[var(--shadow)] backdrop-blur"
       >
-        <p className="text-xs font-semibold uppercase tracking-[0.35em] text-[var(--gray-text)]">
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[var(--primary-blue)]/10 text-[var(--primary-blue)]">
+          <LayoutDashboard className="h-6 w-6" aria-hidden="true" />
+        </span>
+        <p className="mt-4 text-xs font-semibold uppercase tracking-[0.35em] text-[var(--gray-text)]">
           Single Board Kanban
         </p>
         <h1 className="mt-3 font-display text-3xl font-semibold text-[var(--navy-dark)]">
@@ -48,14 +52,20 @@ export const LoginForm = ({ onSuccess }: LoginFormProps) => {
         >
           Username
         </label>
-        <input
-          id="username"
-          value={username}
-          onChange={(event) => setUsername(event.target.value)}
-          autoComplete="username"
-          required
-          className="mt-2 w-full rounded-xl border border-[var(--stroke)] bg-white px-3 py-2 text-sm font-medium text-[var(--navy-dark)] outline-none transition focus:border-[var(--primary-blue)]"
-        />
+        <div className="relative mt-2">
+          <User
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--gray-text)]"
+            aria-hidden="true"
+          />
+          <input
+            id="username"
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            autoComplete="username"
+            required
+            className="w-full rounded-xl border border-[var(--stroke)] bg-white py-2 pl-10 pr-3 text-sm font-medium text-[var(--navy-dark)] outline-none transition focus:border-[var(--primary-blue)]"
+          />
+        </div>
 
         <label
           htmlFor="password"
@@ -63,15 +73,21 @@ export const LoginForm = ({ onSuccess }: LoginFormProps) => {
         >
           Password
         </label>
-        <input
-          id="password"
-          type="password"
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          autoComplete="current-password"
-          required
-          className="mt-2 w-full rounded-xl border border-[var(--stroke)] bg-white px-3 py-2 text-sm font-medium text-[var(--navy-dark)] outline-none transition focus:border-[var(--primary-blue)]"
-        />
+        <div className="relative mt-2">
+          <Lock
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--gray-text)]"
+            aria-hidden="true"
+          />
+          <input
+            id="password"
+            type="password"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+            autoComplete="current-password"
+            required
+            className="w-full rounded-xl border border-[var(--stroke)] bg-white py-2 pl-10 pr-3 text-sm font-medium text-[var(--navy-dark)] outline-none transition focus:border-[var(--primary-blue)]"
+          />
+        </div>
 
         {error && (
           <p className="mt-4 text-sm font-medium text-red-600" role="alert">
@@ -82,8 +98,9 @@ export const LoginForm = ({ onSuccess }: LoginFormProps) => {
         <button
           type="submit"
           disabled={submitting}
-          className="mt-6 w-full rounded-full bg-[var(--secondary-purple)] px-4 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:brightness-110 disabled:opacity-60"
+          className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[var(--secondary-purple)] px-4 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:brightness-110 disabled:opacity-60"
         >
+          <LogIn className="h-4 w-4" aria-hidden="true" />
           {submitting ? "Signing in..." : "Sign in"}
         </button>
       </form>
