@@ -1,28 +1,32 @@
 import { useState, type FormEvent } from "react";
 import { Plus, X } from "lucide-react";
 
-const initialFormState = { title: "", details: "" };
-
 type NewCardFormProps = {
   onAdd: (title: string, details: string) => void;
 };
 
 export const NewCardForm = ({ onAdd }: NewCardFormProps) => {
   const [isOpen, setIsOpen] = useState(false);
-  const [formState, setFormState] = useState(initialFormState);
+  const [title, setTitle] = useState("");
+  const [details, setDetails] = useState("");
   const [error, setError] = useState<string | null>(null);
+
+  const close = () => {
+    setIsOpen(false);
+    setTitle("");
+    setDetails("");
+    setError(null);
+  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const title = formState.title.trim();
-    if (!title) {
+    const trimmedTitle = title.trim();
+    if (!trimmedTitle) {
       setError("Title cannot be empty.");
       return;
     }
-    onAdd(title, formState.details.trim());
-    setFormState(initialFormState);
-    setError(null);
-    setIsOpen(false);
+    onAdd(trimmedTitle, details.trim());
+    close();
   };
 
   return (
@@ -30,10 +34,8 @@ export const NewCardForm = ({ onAdd }: NewCardFormProps) => {
       {isOpen ? (
         <form onSubmit={handleSubmit} className="space-y-3">
           <input
-            value={formState.title}
-            onChange={(event) =>
-              setFormState((prev) => ({ ...prev, title: event.target.value }))
-            }
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
             placeholder="Card title"
             className="w-full rounded-xl border border-[var(--stroke)] bg-white px-3 py-2 text-sm font-medium text-[var(--navy-dark)] outline-none transition focus:border-[var(--primary-blue)]"
             required
@@ -42,10 +44,8 @@ export const NewCardForm = ({ onAdd }: NewCardFormProps) => {
             <p className="text-xs font-medium text-red-600">{error}</p>
           )}
           <textarea
-            value={formState.details}
-            onChange={(event) =>
-              setFormState((prev) => ({ ...prev, details: event.target.value }))
-            }
+            value={details}
+            onChange={(event) => setDetails(event.target.value)}
             placeholder="Details"
             rows={3}
             className="w-full resize-none rounded-xl border border-[var(--stroke)] bg-white px-3 py-2 text-sm text-[var(--gray-text)] outline-none transition focus:border-[var(--primary-blue)]"
@@ -60,11 +60,7 @@ export const NewCardForm = ({ onAdd }: NewCardFormProps) => {
             </button>
             <button
               type="button"
-              onClick={() => {
-                setIsOpen(false);
-                setFormState(initialFormState);
-                setError(null);
-              }}
+              onClick={close}
               className="flex items-center gap-1.5 rounded-full border border-[var(--stroke)] px-3 py-2 text-xs font-semibold uppercase tracking-wide text-[var(--gray-text)] transition hover:text-[var(--navy-dark)]"
             >
               <X className="h-3.5 w-3.5" aria-hidden="true" />

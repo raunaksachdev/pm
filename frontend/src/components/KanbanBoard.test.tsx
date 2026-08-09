@@ -2,12 +2,12 @@ import { useState } from "react";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { KanbanBoard } from "@/components/KanbanBoard";
-import { initialData } from "@/lib/kanban";
+import { sampleBoard } from "@/test/board";
 
 const onLogout = vi.fn();
 
 const Harness = () => {
-  const [board, setBoard] = useState(initialData);
+  const [board, setBoard] = useState(sampleBoard);
   return (
     <KanbanBoard
       board={board}

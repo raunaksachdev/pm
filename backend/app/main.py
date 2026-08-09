@@ -9,10 +9,10 @@ from fastapi.staticfiles import StaticFiles
 
 from . import ai, auth, board, db
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-DEFAULT_STATIC_DIR = Path(__file__).resolve().parent.parent / "static"
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_STATIC_DIR = BACKEND_DIR / "static"
 
-load_dotenv(PROJECT_ROOT / ".env")
+load_dotenv(BACKEND_DIR.parent / ".env")
 
 
 @asynccontextmanager

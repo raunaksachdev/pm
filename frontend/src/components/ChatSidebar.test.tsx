@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ChatSidebar } from "@/components/ChatSidebar";
-import { initialData } from "@/lib/kanban";
+import { sampleBoard } from "@/test/board";
 
 const jsonResponse = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status });
@@ -43,7 +43,7 @@ describe("ChatSidebar", () => {
       vi
         .fn()
         .mockResolvedValue(
-          jsonResponse(200, { reply: "Added a card.", board: initialData })
+          jsonResponse(200, { reply: "Added a card.", board: sampleBoard })
         )
     );
     const onBoardUpdate = vi.fn();
@@ -52,7 +52,7 @@ describe("ChatSidebar", () => {
     await openAndSend("Add a card");
 
     expect(await screen.findByText("Added a card.")).toBeInTheDocument();
-    expect(onBoardUpdate).toHaveBeenCalledWith(initialData);
+    expect(onBoardUpdate).toHaveBeenCalledWith(sampleBoard);
   });
 
   it("shows a graceful message when the AI is unavailable", async () => {

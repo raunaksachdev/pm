@@ -59,9 +59,11 @@ def ai_health() -> dict:
 def chat(body: ChatRequest, user_id: int = Depends(current_user)) -> dict:
     client = get_client()
     board = db.get_board(user_id)
-    messages = [{"role": "system", "content": SYSTEM_PROMPT + json.dumps(board)}]
-    messages.extend(turn.model_dump() for turn in body.history)
-    messages.append({"role": "user", "content": body.message})
+    messages = [
+        {"role": "system", "content": SYSTEM_PROMPT + json.dumps(board)},
+        *(turn.model_dump() for turn in body.history),
+        {"role": "user", "content": body.message},
+    ]
 
     try:
         completion = client.chat.completions.parse(
@@ -76,10 +78,8 @@ def chat(body: ChatRequest, user_id: int = Depends(current_user)) -> dict:
     if result is None:
         raise HTTPException(status_code=502, detail="AI returned an unparseable response")
 
-    if result.board is not None:
-        db.save_board(user_id, result.board.model_dump())
+    updated_board = result.board.model_dump() if result.board is not None else None
+    if updated_board is not None:
+        db.save_board(user_id, updated_board)
 
-    return {
-        "reply": result.reply,
-        "board": result.board.model_dump() if result.board is not None else None,
-    }
+    return {"reply": result.reply, "board": updated_board}

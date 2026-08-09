@@ -17,8 +17,8 @@ class LoginRequest(BaseModel):
 
 
 def current_user(request: Request) -> int:
-    token = request.cookies.get(SESSION_COOKIE)
-    user_id = SESSIONS.get(token) if token else None
+    token = request.cookies.get(SESSION_COOKIE, "")
+    user_id = SESSIONS.get(token)
     if user_id is None:
         raise HTTPException(status_code=401, detail="Not signed in")
     return user_id
@@ -37,9 +37,7 @@ def login(body: LoginRequest, response: Response) -> dict:
 
 @router.post("/logout")
 def logout(request: Request, response: Response) -> dict:
-    token = request.cookies.get(SESSION_COOKIE)
-    if token:
-        SESSIONS.pop(token, None)
+    SESSIONS.pop(request.cookies.get(SESSION_COOKIE, ""), None)
     response.delete_cookie(SESSION_COOKIE)
     return {"ok": True}
 

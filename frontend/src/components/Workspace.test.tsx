@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { Workspace } from "@/components/Workspace";
-import { initialData } from "@/lib/kanban";
+import { sampleBoard } from "@/test/board";
 
 const jsonResponse = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status });
@@ -36,7 +36,7 @@ describe("Workspace", () => {
   it("loads the board when signed in", async () => {
     stubApi({
       "/api/me": jsonResponse(200, { username: "user" }),
-      "/api/board": jsonResponse(200, initialData),
+      "/api/board": jsonResponse(200, sampleBoard),
     });
     render(<Workspace />);
 

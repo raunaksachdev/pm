@@ -10,8 +10,8 @@ backend on :8000 via rewrites (`next.config.ts`), so run the backend alongside i
 arrays of card IDs, cards are looked up by ID. The shape matches the backend's Pydantic
 models and the stored JSON exactly. Pure board-mutation logic (drag/move semantics) lives
 in `src/lib/kanban.ts` (`moveCard`, `createId`), unit-tested in `kanban.test.ts`; put new
-mutation logic there, not inline in components. `initialData` there is now only test
-fixture data — the real board comes from the API.
+mutation logic there, not inline in components. The board itself always comes from the
+API; the shared board fixture used by unit tests is `sampleBoard` in `src/test/board.ts`.
 
 All HTTP calls go through `src/lib/api.ts` (login/logout/me, board get/save, chat).
 

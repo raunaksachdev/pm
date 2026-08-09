@@ -10,6 +10,21 @@
   --surface-strong: #ffffff;
   --stroke: rgba(3, 33, 71, 0.08);
   --shadow: 0 18px 40px rgba(3, 33, 71, 0.12);
+  --shadow-card: 0 12px 24px rgba(3, 33, 71, 0.08);
+  --shadow-card-lifted: 0 18px 32px rgba(3, 33, 71, 0.16);
+  /* Ambient background glows, tinted with --primary-blue / --secondary-purple. */
+  --glow-primary: radial-gradient(
+    circle,
+    rgba(32, 157, 215, 0.25) 0%,
+    rgba(32, 157, 215, 0.05) 55%,
+    transparent 70%
+  );
+  --glow-secondary: radial-gradient(
+    circle,
+    rgba(117, 57, 145, 0.18) 0%,
+    rgba(117, 57, 145, 0.05) 55%,
+    transparent 75%
+  );
 }
 
 @theme inline {

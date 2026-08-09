@@ -6,7 +6,7 @@ type KanbanCardPreviewProps = {
 };
 
 export const KanbanCardPreview = ({ card }: KanbanCardPreviewProps) => (
-  <article className="rounded-2xl border border-transparent bg-white px-4 py-4 shadow-[0_18px_32px_rgba(3,33,71,0.16)]">
+  <article className="rounded-2xl border border-transparent bg-white px-4 py-4 shadow-[var(--shadow-card-lifted)]">
     <div className="flex items-start gap-3">
       <GripVertical
         className="mt-1 h-4 w-4 shrink-0 text-[var(--gray-text)]"
